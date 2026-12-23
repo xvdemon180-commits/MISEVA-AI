@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MISEVA — Your Kitchen. Your Possibilities. | A NIGHTWING INC. Product</title>
+
+  <!-- Favicon (MISEVA SVG) -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Crect width='64' height='64' rx='16' fill='%2317251E'/%3E%3Cpath d='M14 36C14 46.5 22 53 32 53C42 53 50 46.5 50 36' stroke='%23F3F0E5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M18 36V22L32 35L46 22V36' stroke='%23F3F0E5' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M32 8L34 13L39 15L34 17L32 22L30 17L25 15L30 13L32 8Z' fill='%23C98560'/%3E%3C/svg%3E"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: DM Sans, Manrope, IBM Plex Sans Arabic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- React 18 & Babel Standalone for direct browser execution on GitHub Pages -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(167, 185, 154, 0.45);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef, useCallback } = React;
+
+    // ========================================================================
+    // INLINE SVG ICON HELPER (ZERO EXTERNAL ICON DEPENDENCY ISSUES ON PAGES)
+    // ========================================================================
+    const Icon = ({ name, className = 'w-4 h-4', fill = 'none' }) => {
+      const paths = {
+        home: <><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" /></>,
+        compass: <><circle cx="12" cy="12" r="10" /><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" /></>,
+        basket: <><path d="M6 10l3-6m9 6l-3-6M3 10h18l-1.5 9a2 2 0 0 1-2 1.7H6.5a2 2 0 0 1-2-1.7L3 10z" /><path d="M10 14v3M14 14v3" /></>,
+        sparkles: <><path d="M12 3l1.8 4.8L18.6 9.6l-4.8 1.8L12 16.2l-1.8-4.8L5.4 9.6l4.8-1.8L12 3z" /><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z" /></>,
+        heart: <><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" /></>,
+        user: <><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></>,
+        search: <><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></>,
+        clock: <><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></>,
+        chef: <><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z" /><line x1="6" y1="17" x2="18" y2="17" /></>,
+        flame: <><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" /></>,
+        x: <><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></>,
+        plus: <><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></>,
+        minus: <><line x1="5" y1="12" x2="19" y2="12" /></>,
+        arrowLeft: <><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></>,
+        arrowRight: <><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></>,
+        play: <><polygon points="5 3 19 12 5 21 5 3" /></>,
+        pause: <><rect x="6" y="4" width="4" height="16" /><rect x="14" y="4" width="4" height="16" /></>,
+        reset: <><polyline points="1 4 1 10 7 10" /><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" /></>,
+        timer: <><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2 2" /><path d="M5 3L2 6" /><path d="M22 6l-3-3" /><line x1="12" y1="2" x2="12" y2="5" /></>,
+        sun: <><circle cx="12" cy="12" r="5" /><line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" /><line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" /><line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" /><line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" /></>,
+        moon: <><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></>,
+        shuffle: <><polyline points="16 3 21 3 21 8" /><line x1="4" y1="20" x2="21" y2="3" /><polyline points="21 16 21 21 16 21" /><line x1="15" y1="15" x2="21" y2="21" /><line x1="4" y1="4" x2="9" y2="9" /></>,
+        send: <><line x1="22" y1="2" x2="11" y2="13" /><polygon points="22 2 15 22 11 13 2 9 22 2" /></>,
+        trash: <><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></>,
+        checkCircle: <><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></>,
+        info: <><circle cx="12" cy="12" r="10" /><line x1="12" y1="16" x2="12" y2="12" /><line x1="12" y1="8" x2="12.01" y2="8" /></>,
+        external: <><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></>,
+        instagram: <><rect x="2" y="2" width="20" height="20" rx="5" ry="5" /><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /><line x1="17.5" y1="6.5" x2="17.51" y2="6.5" /></>,
+        message: <><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" /></>,
+        eye: <><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" /></>,
+        target: <><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></>,
+        building: <><rect x="4" y="2" width="16" height="20" rx="2" ry="2" /><path d="M9 22v-4h6v4" /><path d="M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01" /></>,
+      };
+
+      return (
+        <svg
+          viewBox="0 0 24 24"
+          fill={fill}
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={className}
+          aria-hidden="true"
+        >
+          {paths[name] || null}
+        </svg>
+      );
+    };
+
+    // ========================================================================
+    // 1. BRAND LOGO & VISUAL IDENTITY (MISEVA — A NIGHTWING INC. PRODUCT)
+    // ========================================================================
+    const MisevaLogo = ({ variant = 'horizontal', theme = 'light', className = '' }) => {
+      const isDark = theme === 'dark';
+      const strokeColor = isDark ? '#F3F0E5' : '#17251E';
+      const textColor = isDark ? 'text-[#F3F0E5]' : 'text-[#17251E]';
+      const accentColor = '#A7B99A';
+      const sparkleColor = '#C98560';
+
+      const IconSVG = ({ size = 36 }) => (
+        <svg width={size} height={size} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="MISEVA logo icon">
+          <path
+            d="M12 36C12 47.0457 20.9543 54 32 54C43.0457 54 52 47.0457 52 36"
+            stroke={strokeColor}
+            strokeWidth="4.2"
+            strokeLinecap="round"
+          />
+          <path
+            d="M17 36V20L32 34L47 20V36"
+            stroke={strokeColor}
+            strokeWidth="4.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path d="M10 36H54" stroke={accentColor} strokeWidth="2.5" strokeLinecap="round" />
+          <path
+            d="M32 7L34.2 12.8L40 15L34.2 17.2L32 23L29.8 17.2L24 15L29.8 12.8L32 7Z"
+            fill={sparkleColor}
+          />
+        </svg>
+      );
+
+      if (variant === 'stacked') {
+        return (
+          <div className={`inline-flex flex-col items-center gap-2 select-none ${className}`}>
+            <IconSVG size={52} />
+            <div className="flex flex-col items-center leading-none">
+              <span className={`text-2xl font-bold tracking-[0.22em] ${textColor}`}>MISEVA</span>
+              <span className="text-[10px] uppercase tracking-[0.25em] text-[#A7B99A] mt-1">Culinary AI</span>
+            </div>
+          </div>
+        );
+      }
+
+      return (
+        <div className={`inline-flex items-center gap-2.5 select-none ${className}`}>
+          <IconSVG size={34} />
+          <div className="flex flex-col leading-none">
+            <span className={`text-xl font-bold tracking-[0.18em] ${textColor}`}>MISEVA</span>
+          </div>
+        </div>
+      );
+    };
+
+    // Temporary replaceable placeholder for the official NIGHTWING INC. logo
+    const NightwingLogoPlaceholder = ({ className = '' }) => (
+      <div className={`inline-flex items-center gap-3 select-none ${className}`}>
+        <div className="w-11 h-11 rounded-xl bg-[#132136] border border-[#C4CCD8]/30 flex items-center justify-center shadow-lg">
+          <svg
+            width="26"
+            height="26"
+            viewBox="0 0 64 40"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-label="NIGHTWING INC. temporary logo placeholder"
+          >
+            <path
+              d="M32 6L36 16L58 10L48 24L52 34L38 28L32 36L26 28L12 34L16 24L6 10L28 16L32 6Z"
+              stroke="#C4CCD8"
+              strokeWidth="2.5"
+              strokeLinejoin="round"
+              fill="#C4CCD8"
+              fillOpacity="0.12"
+            />
+          </svg>
+        </div>
+        <div className="flex flex-col leading-tight">
+          <span className="text-base font-bold tracking-[0.22em] text-[#C4CCD8]">NIGHTWING INC.</span>
+          <span className="text-[10px] uppercase tracking-[0.18em] text-[#C4CCD8]/60">Logo Placeholder</span>
+        </div>
+      </div>
+    );
+
+    const NIGHTWING_LINKS = {
+      companyInstagram: 'https://www.instagram.com/night.wing.inc?knvt=ZDNlZDc0MzIxNw==',
+      whatsappChannel: 'https://whatsapp.com/channel/0029Vb9OGR28V0thbo4D5H2d',
+      founderInstagram: 'https://www.instagram.com/bd2k_q?gwpx=Z3hocTN5eWo4MG01&utm_source=qr',
+    };
+
+    // ========================================================================
+    // 2. TRANSLATIONS (ENGLISH & ARABIC RTL)
+    // ========================================================================
+    const I18N = {
+      en: {
+        brand: 'MISEVA',
+        tagline: 'Your Kitchen. Your Possibilities.',
+        slogan: 'You Have the Ingredients. We Have the Ideas.',
+        parent: 'A NIGHTWING INC. PRODUCT',
+        nav: {
+          home: 'Home',
+          discover: 'Discover',
+          ingredients: 'My Ingredients',
+          aiChef: 'AI Chef',
+          favorites: 'Favorites',
+          kitchen: 'My Kitchen',
+          profile: 'Profile',
+          categories: 'Categories',
+          about: 'About Us',
+        },
+        hero: {
+          eyebrow: 'AI Culinary Assistant & Smart Recipe Platform',
+          headline: "WHAT'S IN YOUR KITCHEN TODAY?",
+          subtitle: 'Discover delicious possibilities with the ingredients you already have. Let MISEVA help you find your next favorite meal.',
+          primaryCta: 'Find My Recipes',
+          secondaryCta: 'Ask AI Chef',
+        },
+        sections: {
+          featured: 'Featured Recipes',
+          byCategory: 'Discover by Category',
+          cookWithWhat: 'Cook With What You Have',
+          beginnerFriendly: 'Beginner-Friendly Recipes',
+          popular: 'Popular This Week',
+          surpriseMe: 'Random Recipe Discovery',
+          viewAll: 'View All',
+          startMatching: 'Match My Ingredients',
+          surpriseBtn: 'Surprise Me!',
+        },
+        categories: {
+          all: 'All Categories',
+          'Main Courses': 'Main Courses',
+          Snacks: 'Snacks',
+          Desserts: 'Desserts',
+          Drinks: 'Drinks',
+          Breakfast: 'Breakfast',
+          Soups: 'Soups',
+        },
+        difficulty: {
+          all: 'All Levels',
+          Easy: 'Easy',
+          Medium: 'Medium',
+          Hard: 'Hard',
+        },
+        labels: {
+          searchRecipes: 'Search recipes, ingredients, or cuisines...',
+          prep: 'Prep',
+          cook: 'Cook',
+          total: 'Total',
+          servings: 'Servings',
+          min: 'min',
+          calories: 'kcal',
+          protein: 'Protein',
+          carbs: 'Carbs',
+          fat: 'Fat',
+          fiber: 'Fiber',
+          perServing: 'Per Serving',
+          estimatedNotice: 'Estimated nutritional values based on standard ingredient quantities. Actual values may vary.',
+          ingredients: 'Ingredients',
+          instructions: 'Instructions',
+          missing: 'Missing',
+          haveIt: 'In Your Kitchen',
+          startCooking: 'Start Cooking',
+          addToFav: 'Save Recipe',
+          saved: 'Saved',
+          beginnerMode: 'Beginner Mode',
+          findRecipes: 'Find Recipes',
+          clearAll: 'Clear All',
+          addCustom: 'Add Custom Ingredient',
+          saveInventory: 'Saved to Kitchen',
+          noResults: 'No recipes match your current filters.',
+          resetFilters: 'Reset Filters',
+          timers: 'Cooking Timers',
+          prevStep: 'Previous Step',
+          nextStep: 'Next Step',
+          finishCooking: 'Finish Cooking',
+          step: 'Step',
+          of: 'of',
+          addItem: 'Add Ingredient',
+          expires: 'Expires',
+          language: 'Language',
+          theme: 'Theme',
+          lightMode: 'Light Mode',
+          darkMode: 'Dark Mode',
+        },
+        about: {
+          badge: 'BEHIND MISEVA',
+          mainHeading: 'CREATED WITH PURPOSE. BUILT WITH CREATIVITY.',
+          intro:
+            'MISEVA is a smart culinary platform designed to make cooking more accessible, enjoyable, and creative. By combining intelligent technology with a structured recipe experience, we help people discover what they can create with the ingredients they already have.',
+          companyHeading: 'THE COMPANY BEHIND THE EXPERIENCE',
+          companyText:
+            'MISEVA is developed under NIGHTWING INC., an independent creative and technology company focused on building innovative digital experiences and original products. We believe that technology should make everyday experiences better, simpler, and more meaningful. Through creativity, development, and innovation, NIGHTWING INC. continues to explore new possibilities in the digital world.',
+          visionHeading: 'OUR VISION',
+          visionText:
+            'To create digital experiences that combine creativity, accessibility, and technology, helping people discover new possibilities in their everyday lives.',
+          missionHeading: 'OUR MISSION',
+          missionText:
+            'To transform simple ideas into useful digital products through thoughtful design, innovative technology, and user-focused experiences.',
+          productsHeading: 'OUR PRODUCTS',
+          productDesc:
+            'An intelligent cooking and recipe discovery platform that helps users turn available ingredients into delicious possibilities.',
+          exploreBtn: 'Explore MISEVA',
+          founderHeading: 'THE PEOPLE BEHIND THE VISION',
+          founderRole: 'Founder & CEO',
+          founderPlaceholderName: '[Founder Name Placeholder]',
+          founderPlaceholderBio:
+            'Editable founder profile placeholder. Add the official biography and approved portrait here when ready.',
+          followFounder: 'Follow Founder',
+          connectHeading: 'CONNECT WITH NIGHTWING INC.',
+          officialIg: 'Official Instagram',
+          officialWa: 'Official WhatsApp Channel',
+          founderIg: 'Founder Instagram',
+          placeholderNotice:
+            'Temporary logo placeholder — replace with the official approved NIGHTWING INC. logo asset.',
+          copyright: '© 2026 NIGHTWING INC. All Rights Reserved.',
+          footerNav: 'Navigation',
+          footerCompany: 'Company',
+          discoverRecipes: 'Discover Recipes',
+          nightwingLink: 'NIGHTWING INC.',
+          founderLink: 'Founder',
+          whatsappLink: 'WhatsApp Channel',
+        },
+      },
+      ar: {
+        brand: 'MISEVA',
+        tagline: 'مطبخك. إمكانياتك.',
+        slogan: 'لديك المكونات. لدينا الأفكار.',
+        parent: 'أحد منتجات NIGHTWING INC.',
+        nav: {
+          home: 'الرئيسية',
+          discover: 'استكشف',
+          ingredients: 'مكوناتي',
+          aiChef: 'الشيف الذكي',
+          favorites: 'المفضلة',
+          kitchen: 'مطبخي',
+          profile: 'حسابي',
+          categories: 'التصنيفات',
+          about: 'من نحن',
+        },
+        hero: {
+          eyebrow: 'مساعد الطبخ بالذكاء الاصطناعي ومنصة الوصفات الذكية',
+          headline: 'ماذا يوجد في مطبخك اليوم؟',
+          subtitle: 'اكتشف أشهى الإمكانيات بالمكونات المتوفرة لديك بالفعل. دع MISEVA يساعدك في اختيار وجبتك المفضلة القادمة.',
+          primaryCta: 'ابحث عن وصفاتي',
+          secondaryCta: 'اسأل الشيف الذكي',
+        },
+        sections: {
+          featured: 'وصفات مميزة',
+          byCategory: 'استكشف حسب التصنيف',
+          cookWithWhat: 'اطبخ بما لديك',
+          beginnerFriendly: 'وصفات مناسبة للمبتدئين',
+          popular: 'الأكثر رواجاً هذا الأسبوع',
+          surpriseMe: 'اكتشاف وصفة عشوائية',
+          viewAll: 'عرض الكل',
+          startMatching: 'طابق مكوناتي',
+          surpriseBtn: 'فاجئني!',
+        },
+        categories: {
+          all: 'جميع التصنيفات',
+          'Main Courses': 'الأطباق الرئيسية',
+          Snacks: 'الوجبات الخفيفة',
+          Desserts: 'الحلويات',
+          Drinks: 'المشروبات',
+          Breakfast: 'الفطور',
+          Soups: 'الشوربات',
+        },
+        difficulty: {
+          all: 'جميع المستويات',
+          Easy: 'سهل',
+          Medium: 'متوسط',
+          Hard: 'متقدم',
+        },
+        labels: {
+          searchRecipes: 'ابحث عن وصفة أو مكون أو مطبخ...',
+          prep: 'التحضير',
+          cook: 'الطهي',
+          total: 'الإجمالي',
+          servings: 'الحصص',
+          min: 'دقيقة',
+          calories: 'سعرة',
+          protein: 'بروتين',
+          carbs: 'كربوهيدرات',
+          fat: 'دهون',
+          fiber: 'ألياف',
+          perServing: 'لكل حصة',
+          estimatedNotice: 'القيم الغذائية تقديرية بناءً على الكميات القياسية للمكونات وقد تختلف قليلاً.',
+          ingredients: 'المكونات',
+          instructions: 'خطوات التحضير',
+          missing: 'ناقص',
+          haveIt: 'متوفر لديك',
+          startCooking: 'ابدأ الطبخ',
+          addToFav: 'حفظ الوصفة',
+          saved: 'محفوظة',
+          beginnerMode: 'وضع المبتدئين',
+          findRecipes: 'اكتشف الوصفات',
+          clearAll: 'مسح الكل',
+          addCustom: 'إضافة مكون مخصص',
+          saveInventory: 'تم الحفظ في مطبخك',
+          noResults: 'لا توجد وصفات تطابق خيارات البحث الحالية.',
+          resetFilters: 'إعادة ضبط الفلاتر',
+          timers: 'مؤقتات الطبخ',
+          prevStep: 'الخطوة السابقة',
+          nextStep: 'الخطوة التالية',
+          finishCooking: 'إنهاء الطبخ',
+          step: 'خطوة',
+          of: 'من',
+          addItem: 'إضافة مكون',
+          expires: 'ينتهي في',
+          language: 'اللغة',
+          theme: 'المظهر',
+          lightMode: 'الوضع الفاتح',
+          darkMode: 'الوضع الداكن',
+        },
+        about: {
+          badge: 'خلف MISEVA',
+          mainHeading: 'صُممت بهدف. بُنيت بإبداع.',
+          intro:
+            'MISEVA هي منصة طبخ ذكية صُممت لجعل الطبخ أكثر سهولة ومتعة وإبداعاً. من خلال دمج التقنية الذكية مع تجربة وصفات منظمة، نساعد الناس على اكتشاف ما يمكنهم تحضيره بالمكونات المتوفرة لديهم بالفعل.',
+          companyHeading: 'الشركة خلف هذه التجربة',
+          companyText:
+            'تم تطوير MISEVA تحت مظلة NIGHTWING INC.، وهي شركة مستقلة للإبداع والتقنية تركز على بناء تجارب رقمية مبتكرة ومنتجات أصلية. نؤمن بأن التقنية يجب أن تجعل التجارب اليومية أفضل وأبسط وأكثر معنى. من خلال الإبداع والتطوير والابتكار، تواصل NIGHTWING INC. استكشاف إمكانيات جديدة في العالم الرقمي.',
+          visionHeading: 'رؤيتنا',
+          visionText:
+            'ابتكار تجارب رقمية تجمع بين الإبداع وسهولة الوصول والتقنية، لمساعدة الناس على اكتشاف إمكانيات جديدة في حياتهم اليومية.',
+          missionHeading: 'رسالتنا',
+          missionText:
+            'تحويل الأفكار البسيطة إلى منتجات رقمية مفيدة من خلال التصميم المدروس والتقنية المبتكرة والتجارب التي تركز على المستخدم.',
+          productsHeading: 'منتجاتنا',
+          productDesc:
+            'منصة ذكية للطبخ واكتشاف الوصفات تساعد المستخدمين على تحويل المكونات المتوفرة إلى إمكانيات شهية.',
+          exploreBtn: 'استكشف MISEVA',
+          founderHeading: 'الأشخاص خلف الرؤية',
+          founderRole: 'المؤسس والرئيس التنفيذي',
+          founderPlaceholderName: '[مساحة مخصصة لاسم المؤسس]',
+          founderPlaceholderBio:
+            'مساحة قابلة للتعديل لنبذة المؤسس. يمكن إضافة السيرة الذاتية الرسمية والصورة المعتمدة هنا لاحقاً.',
+          followFounder: 'تابع المؤسس',
+          connectHeading: 'تواصل مع NIGHTWING INC.',
+          officialIg: 'إنستغرام الرسمي',
+          officialWa: 'قناة واتساب الرسمية',
+          founderIg: 'إنستغرام المؤسس',
+          placeholderNotice:
+            'عنصر نائب مؤقت للشعار — يُستبدل بالشعار الرسمي المعتمد لشركة NIGHTWING INC. عند توفره.',
+          copyright: '© 2026 NIGHTWING INC. جميع الحقوق محفوظة.',
+          footerNav: 'التنقل',
+          footerCompany: 'الشركة',
+          discoverRecipes: 'استكشف الوصفات',
+          nightwingLink: 'NIGHTWING INC.',
+          founderLink: 'المؤسس',
+          whatsappLink: 'قناة واتساب',
+        },
+      },
+    };
+
+    // ========================================================================
+    // 3. INGREDIENT CATALOG, SUBSTITUTIONS & RECIPES
+    // ========================================================================
+    const INGREDIENT_CATEGORIES = [
+      'Vegetables', 'Fruits', 'Meat', 'Chicken', 'Seafood', 'Dairy', 'Eggs',
+      'Grains', 'Pasta', 'Rice', 'Legumes', 'Spices', 'Sauces', 'Baking Ingredients', 'Other'
+    ];
+
+    const INGREDIENT_CATALOG = {
+      Vegetables: ['Tomato', 'Onion', 'Garlic', 'Spinach', 'Cucumber', 'Avocado', 'Carrot', 'Mushrooms', 'Fresh Basil', 'Parsley', 'Mint'],
+      Fruits: ['Lemon', 'Lime', 'Banana', 'Berries', 'Dates'],
+      Meat: ['Ground Beef', 'Beef Steak'],
+      Chicken: ['Chicken Breast'],
+      Seafood: ['Salmon', 'Shrimp', 'Tuna'],
+      Dairy: ['Butter', 'Milk', 'Heavy Cream', 'Greek Yogurt', 'Parmesan'],
+      Eggs: ['Eggs'],
+      Grains: ['Oats', 'Quinoa', 'Bread', 'Sourdough Bread'],
+      Pasta: ['Spaghetti'],
+      Rice: ['Arborio Rice'],
+      Legumes: ['Chickpeas', 'Lentils'],
+      Spices: ['Salt', 'Black Pepper', 'Cumin', 'Paprika', 'Cinnamon', 'Turmeric', 'Oregano', 'Chili Flakes', 'Cardamom', 'Vanilla Extract'],
+      Sauces: ['Olive Oil', 'Honey', 'Maple Syrup', 'Tahini', 'Pesto', 'Balsamic Vinegar'],
+      'Baking Ingredients': ['Flour', 'Sugar', 'Baking Powder', 'Cocoa Powder', 'Dark Chocolate'],
+      Other: ['Vegetable Broth', 'Walnuts', 'Almonds', 'Pine Nuts', 'Coffee'],
+    };
+
+    const SUBSTITUTIONS = {
+      Butter: [{ alt: 'Olive Oil', ratio: '3/4 tbsp per 1 tbsp butter' }],
+      'Heavy Cream': [{ alt: 'Coconut Milk', ratio: '1:1' }],
+      Eggs: [{ alt: 'Mashed Banana', ratio: '1/4 cup per egg' }],
+    };
+
+    const RECIPES = [
+      {
+        id: 'lemon-herb-salmon',
+        name: 'Lemon Herb Pan-Seared Salmon',
+        category: 'Main Courses',
+        difficulty: 'Easy',
+        prepTime: 10,
+        cookTime: 12,
+        servings: 2,
+        beginnerFriendly: true,
+        featured: true,
+        popular: true,
+        image: 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=1200&q=80',
+        description: 'Crispy-skinned salmon fillets seared in olive oil and butter with fresh garlic, bright lemon juice, and aromatic herbs.',
+        nutrition: { calories: 420, protein: 34, carbs: 4, fat: 30, fiber: 1 },
+        ingredients: [
+          { name: 'Salmon', amount: 2, unit: 'fillets', essential: true },
+          { name: 'Olive Oil', amount: 1.5, unit: 'tbsp', essential: true },
+          { name: 'Butter', amount: 1, unit: 'tbsp', essential: true },
+          { name: 'Garlic', amount: 3, unit: 'cloves', essential: true },
+          { name: 'Lemon', amount: 1, unit: 'whole', essential: true },
+          { name: 'Salt', amount: 1, unit: 'tsp', essential: true },
+          { name: 'Parsley', amount: 2, unit: 'tbsp', essential: false },
+        ],
+        steps: [
+          { text: 'Pat the salmon fillets completely dry and season with salt.', timerSec: 0, beginnerTip: 'Dry fish sears and gets crispy instead of steaming.' },
+          { text: 'Heat olive oil in a skillet over medium-high heat. Place salmon skin-side down for 4 minutes.', timerSec: 240, beginnerTip: 'Equipment: A heavy skillet.' },
+          { text: 'Add butter, garlic, and lemon slices. Spoon the foaming butter over the salmon.', timerSec: 180, beginnerTip: 'Basting keeps the fish juicy.' },
+          { text: 'Flip and cook until opaque and flaky, then garnish with parsley.', timerSec: 120, beginnerTip: 'Flakes easily with a fork when done.' },
+        ],
+      },
+      {
+        id: 'creamy-tuscan-chicken',
+        name: 'Creamy Tuscan Garlic Chicken',
+        category: 'Main Courses',
+        difficulty: 'Medium',
+        prepTime: 12,
+        cookTime: 22,
+        servings: 4,
+        beginnerFriendly: false,
+        featured: true,
+        popular: true,
+        image: 'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=1200&q=80',
+        description: 'Golden seared chicken breasts in a velvety garlic parmesan cream sauce with spinach and tomatoes.',
+        nutrition: { calories: 485, protein: 42, carbs: 8, fat: 32, fiber: 2 },
+        ingredients: [
+          { name: 'Chicken Breast', amount: 4, unit: 'pieces', essential: true },
+          { name: 'Heavy Cream', amount: 1, unit: 'cup', essential: true },
+          { name: 'Spinach', amount: 2, unit: 'cups', essential: true },
+          { name: 'Tomato', amount: 2, unit: 'medium', essential: true },
+          { name: 'Garlic', amount: 4, unit: 'cloves', essential: true },
+          { name: 'Parmesan', amount: 0.5, unit: 'cup', essential: true },
+          { name: 'Olive Oil', amount: 2, unit: 'tbsp', essential: true },
+        ],
+        steps: [
+          { text: 'Sear chicken breasts in olive oil until golden and cooked through.', timerSec: 480, beginnerTip: 'Juices run clear when fully cooked.' },
+          { text: 'Sauté garlic and chopped tomatoes until softened.', timerSec: 180, beginnerTip: 'Sauté over medium heat.' },
+          { text: 'Stir in heavy cream and parmesan until gently thickened.', timerSec: 240, beginnerTip: 'Keep heat low so cream simmers gently.' },
+          { text: 'Fold in spinach until wilted, return chicken, and warm through.', timerSec: 120, beginnerTip: 'Spinach wilts in under 2 minutes.' },
+        ],
+      },
+      {
+        id: 'avocado-sourdough-toast',
+        name: 'Herb Poached Egg Avocado Toast',
+        category: 'Breakfast',
+        difficulty: 'Easy',
+        prepTime: 8,
+        cookTime: 5,
+        servings: 2,
+        beginnerFriendly: true,
+        featured: true,
+        popular: true,
+        image: 'https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=1200&q=80',
+        description: 'Crusty toasted sourdough topped with lemon-mashed avocado, a soft egg, and chili flakes.',
+        nutrition: { calories: 340, protein: 12, carbs: 28, fat: 21, fiber: 7 },
+        ingredients: [
+          { name: 'Sourdough Bread', amount: 2, unit: 'slices', essential: true },
+          { name: 'Avocado', amount: 1, unit: 'ripe', essential: true },
+          { name: 'Eggs', amount: 2, unit: 'large', essential: true },
+          { name: 'Lemon', amount: 0.5, unit: 'whole', essential: false },
+          { name: 'Salt', amount: 0.5, unit: 'tsp', essential: true },
+        ],
+        steps: [
+          { text: 'Toast sourdough slices until golden and crisp.', timerSec: 150, beginnerTip: 'Sturdy bread holds toppings well.' },
+          { text: 'Mash avocado with lemon juice and salt.', timerSec: 0, beginnerTip: 'Lemon keeps avocado bright green.' },
+          { text: 'Cook eggs until whites are set and serve over avocado toast.', timerSec: 210, beginnerTip: 'Medium-low heat keeps eggs tender.' },
+        ],
+      },
+      {
+        id: 'golden-fluffy-pancakes',
+        name: 'Golden Vanilla Buttermilk Pancakes',
+        category: 'Breakfast',
+        difficulty: 'Easy',
+        prepTime: 10,
+        cookTime: 12,
+        servings: 3,
+        beginnerFriendly: true,
+        featured: false,
+        popular: true,
+        image: 'https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=1200&q=80',
+        description: 'Fluffy vanilla pancakes served warm with butter and maple syrup.',
+        nutrition: { calories: 380, protein: 9, carbs: 58, fat: 12, fiber: 2 },
+        ingredients: [
+          { name: 'Flour', amount: 1.5, unit: 'cups', essential: true },
+          { name: 'Milk', amount: 1.25, unit: 'cups', essential: true },
+          { name: 'Eggs', amount: 1, unit: 'large', essential: true },
+          { name: 'Butter', amount: 2, unit: 'tbsp', essential: true },
+          { name: 'Sugar', amount: 2, unit: 'tbsp', essential: true },
+          { name: 'Baking Powder', amount: 2, unit: 'tsp', essential: true },
+        ],
+        steps: [
+          { text: 'Whisk flour, sugar, and baking powder together.', timerSec: 0, beginnerTip: 'Distributes baking powder evenly.' },
+          { text: 'Whisk milk, egg, and melted butter, then fold into dry ingredients.', timerSec: 0, beginnerTip: 'Do not overmix the batter.' },
+          { text: 'Cook on a greased skillet until bubbles form, then flip until golden.', timerSec: 150, beginnerTip: 'Flip when surface bubbles pop.' },
+        ],
+      },
+      {
+        id: 'roasted-tomato-basil-soup',
+        name: 'Velvety Roasted Tomato Basil Soup',
+        category: 'Soups',
+        difficulty: 'Easy',
+        prepTime: 10,
+        cookTime: 30,
+        servings: 4,
+        beginnerFriendly: true,
+        featured: false,
+        popular: false,
+        image: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=1200&q=80',
+        description: 'Oven-roasted tomatoes blended smooth with garlic, basil, and olive oil.',
+        nutrition: { calories: 210, protein: 5, carbs: 24, fat: 11, fiber: 4 },
+        ingredients: [
+          { name: 'Tomato', amount: 6, unit: 'large', essential: true },
+          { name: 'Onion', amount: 1, unit: 'medium', essential: true },
+          { name: 'Garlic', amount: 4, unit: 'cloves', essential: true },
+          { name: 'Olive Oil', amount: 3, unit: 'tbsp', essential: true },
+          { name: 'Vegetable Broth', amount: 2, unit: 'cups', essential: true },
+          { name: 'Fresh Basil', amount: 0.5, unit: 'cup', essential: false },
+        ],
+        steps: [
+          { text: 'Roast halved tomatoes, onion, and garlic with olive oil until charred.', timerSec: 1500, beginnerTip: 'Roasting deepens tomato sweetness.' },
+          { text: 'Blend with vegetable broth and fresh basil until smooth.', timerSec: 120, beginnerTip: 'Let hot liquid cool slightly before blending.' },
+        ],
+      },
+      {
+        id: 'silky-classic-hummus',
+        name: 'Silky Classic Tahini Hummus',
+        category: 'Snacks',
+        difficulty: 'Easy',
+        prepTime: 10,
+        cookTime: 0,
+        servings: 6,
+        beginnerFriendly: true,
+        featured: false,
+        popular: true,
+        image: 'https://images.unsplash.com/photo-1577805947697-89e18249d767?auto=format&fit=crop&w=1200&q=80',
+        description: 'Whipped chickpea hummus with tahini, fresh lemon, garlic, and olive oil.',
+        nutrition: { calories: 165, protein: 5, carbs: 14, fat: 10, fiber: 4 },
+        ingredients: [
+          { name: 'Chickpeas', amount: 2, unit: 'cups', essential: true },
+          { name: 'Tahini', amount: 0.3, unit: 'cup', essential: true },
+          { name: 'Lemon', amount: 1, unit: 'whole', essential: true },
+          { name: 'Garlic', amount: 1, unit: 'clove', essential: true },
+          { name: 'Olive Oil', amount: 2, unit: 'tbsp', essential: true },
+        ],
+        steps: [
+          { text: 'Whip tahini and lemon juice first until creamy.', timerSec: 60, beginnerTip: 'Creates a light, fluffy base.' },
+          { text: 'Blend with chickpeas, garlic, and cold water until silky, then drizzle olive oil.', timerSec: 120, beginnerTip: 'Serve with warm bread or veggies.' },
+        ],
+      },
+      {
+        id: 'no-bake-chocolate-mousse',
+        name: 'No-Bake Dark Chocolate Mousse',
+        category: 'Desserts',
+        difficulty: 'Easy',
+        prepTime: 15,
+        cookTime: 0,
+        servings: 4,
+        beginnerFriendly: true,
+        featured: false,
+        popular: true,
+        image: 'https://images.unsplash.com/photo-1541783245831-57d6fb0926d3?auto=format&fit=crop&w=1200&q=80',
+        description: 'Rich, airy dark chocolate mousse made with zero baking.',
+        nutrition: { calories: 365, protein: 5, carbs: 26, fat: 28, fiber: 4 },
+        ingredients: [
+          { name: 'Dark Chocolate', amount: 180, unit: 'g', essential: true },
+          { name: 'Heavy Cream', amount: 1.5, unit: 'cups', essential: true },
+          { name: 'Sugar', amount: 2, unit: 'tbsp', essential: false },
+        ],
+        steps: [
+          { text: 'Melt dark chocolate with 1/2 cup heavy cream and cool slightly.', timerSec: 120, beginnerTip: 'Use gentle heat so chocolate stays glossy.' },
+          { text: 'Whip remaining cream to soft peaks, fold into chocolate, and chill.', timerSec: 180, beginnerTip: 'Fold gently to keep it airy.' },
+        ],
+      },
+      {
+        id: 'iced-cardamom-honey-latte',
+        name: 'Iced Cardamom & Honey Oat Latte',
+        category: 'Drinks',
+        difficulty: 'Easy',
+        prepTime: 5,
+        cookTime: 2,
+        servings: 2,
+        beginnerFriendly: true,
+        featured: false,
+        popular: false,
+        image: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=1200&q=80',
+        description: 'Chilled coffee spiced with cardamom and honey poured over ice and milk.',
+        nutrition: { calories: 135, protein: 4, carbs: 19, fat: 5, fiber: 1 },
+        ingredients: [
+          { name: 'Coffee', amount: 2, unit: 'shots', essential: true },
+          { name: 'Milk', amount: 1.5, unit: 'cups', essential: true },
+          { name: 'Honey', amount: 2, unit: 'tbsp', essential: true },
+          { name: 'Cardamom', amount: 0.5, unit: 'tsp', essential: true },
+        ],
+        steps: [
+          { text: 'Stir cardamom and honey into hot coffee until dissolved.', timerSec: 60, beginnerTip: 'Warm coffee melts honey fast.' },
+          { text: 'Pour over cold milk and ice cubes.', timerSec: 0, beginnerTip: 'Stir gently before sipping.' },
+        ],
+      },
+    ];
+
+    const CATEGORY_META = {
+      'Main Courses': { image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80', desc: 'Comforting dinners & main plates' },
+      Snacks: { image: 'https://images.unsplash.com/photo-1577805947697-89e18249d767?auto=format&fit=crop&w=800&q=80', desc: 'Crisp bites & dips' },
+      Desserts: { image: 'https://images.unsplash.com/photo-1541783245831-57d6fb0926d3?auto=format&fit=crop&w=800&q=80', desc: 'Sweet treats & mousses' },
+      Drinks: { image: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=800&q=80', desc: 'Iced lattes & refreshers' },
+      Breakfast: { image: 'https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=800&q=80', desc: 'Morning bowls & toasts' },
+      Soups: { image: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=800&q=80', desc: 'Warm roasted soups' },
+    };
+
+    // ========================================================================
+    // 4. UTILITIES & MATCHING ALGORITHM
+    // ========================================================================
+    const formatAmount = (num) => {
+      if (Number.isInteger(num)) return String(num);
+      return String(Math.round(num * 10) / 10);
+    };
+
+    const formatTimer = (sec) => {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    };
+
+    const loadLS = (key, fallback) => {
+      try {
+        const raw = localStorage.getItem(`miseva_${key}`);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    };
+
+    const saveLS = (key, val) => {
+      try {
+        localStorage.setItem(`miseva_${key}`, JSON.stringify(val));
+      } catch {}
+    };
+
+    const computeRecipeMatch = (recipe, inventoryNames) => {
+      const invSet = new Set(inventoryNames.map((n) => n.toLowerCase().trim()));
+      const essential = recipe.ingredients.filter((i) => i.essential);
+      const ownedEssential = essential.filter((i) => invSet.has(i.name.toLowerCase()));
+      const missingEssential = essential.filter((i) => !invSet.has(i.name.toLowerCase()));
+      const essentialPct = essential.length ? Math.round((ownedEssential.length / essential.length) * 100) : 100;
+      let tier = 'Partial Match';
+      if (missingEssential.length === 0) tier = '100% Match';
+      else if (essentialPct >= 60) tier = 'High Match';
+      return { essentialPct, tier, missingEssential };
+    };
+
+    // ========================================================================
+    // 5. MAIN APP
+    // ========================================================================
+    function App() {
+      const [lang, setLang] = useState(() => loadLS('lang', 'en'));
+      const [theme, setTheme] = useState(() => loadLS('theme', 'light'));
+      const [page, setPage] = useState('home');
+      const [selectedRecipeId, setSelectedRecipeId] = useState('lemon-herb-salmon');
+      const [selectedCategory, setSelectedCategory] = useState('all');
+      const [beginnerMode, setBeginnerMode] = useState(false);
+      const [toast, setToast] = useState(null);
+      const [timerDrawerOpen, setTimerDrawerOpen] = useState(false);
+      const [timers, setTimers] = useState([]);
+
+      const [inventory, setInventory] = useState(() =>
+        loadLS('inventory', [
+          { id: '1', name: 'Eggs', qty: 6, unit: 'pcs', expires: '' },
+          { id: '2', name: 'Milk', qty: 1, unit: 'L', expires: '' },
+          { id: '3', name: 'Flour', qty: 500, unit: 'g', expires: '' },
+          { id: '4', name: 'Olive Oil', qty: 1, unit: 'bottle', expires: '' },
+          { id: '5', name: 'Garlic', qty: 2, unit: 'cloves', expires: '' },
+          { id: '6', name: 'Lemon', amount: 1, unit: 'pcs', expires: '' },
+        ])
+      );
+
+      const [favorites, setFavorites] = useState(() => loadLS('favorites', ['lemon-herb-salmon']));
+      const [aiMessages, setAiMessages] = useState([
+        {
+          role: 'assistant',
+          text: "Hi! I'm MISEVA AI Chef. Ask me what to cook with your ingredients, how to substitute an item, or how to complete a cooking step.",
+        },
+      ]);
+
+      const t = I18N[lang];
+      const isRTL = lang === 'ar';
+      const isDark = theme === 'dark';
+
+      useEffect(() => saveLS('lang', lang), [lang]);
+      useEffect(() => saveLS('theme', theme), [theme]);
+      useEffect(() => saveLS('inventory', inventory), [inventory]);
+      useEffect(() => saveLS('favorites', favorites), [favorites]);
+
+      useEffect(() => {
+        if (!timers.some((tm) => tm.running)) return;
+        const interval = setInterval(() => {
+          const now = Date.now();
+          setTimers((prev) =>
+            prev.map((tm) => {
+              if (!tm.running) return tm;
+              const rem = Math.max(0, (tm.endAt - now) / 1000);
+              if (rem === 0 && !tm.completed) {
+                setToast(`Timer done: ${tm.label}`);
+                setTimeout(() => setToast(null), 3000);
+                return { ...tm, running: false, remaining: 0, completed: true };
+              }
+              return { ...tm, remaining: rem };
+            })
+          );
+        }, 500);
+        return () => clearInterval(interval);
+      }, [timers]);
+
+      const showToast = useCallback((msg) => {
+        setToast(msg);
+        setTimeout(() => setToast(null), 3000);
+      }, []);
+
+      const navigate = (target) => {
+        setPage(target);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      const openRecipe = (id) => {
+        setSelectedRecipeId(id);
+        setPage('recipe-details');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      const toggleFavorite = (id) => {
+        setFavorites((prev) => {
+          const exists = prev.includes(id);
+          showToast(exists ? 'Removed from favorites' : 'Saved to favorites');
+          return exists ? prev.filter((x) => x !== id) : [...prev, id];
+        });
+      };
+
+      const addTimer = (label, sec) => {
+        const now = Date.now();
+        setTimers((prev) => [
+          ...prev,
+          { id: `tm-${Date.now()}`, label, total: sec, remaining: sec, running: true, endAt: now + sec * 1000, completed: false },
+        ]);
+        showToast(`Started timer: ${label}`);
+      };
+
+      const inventoryNames = useMemo(() => inventory.map((i) => i.name), [inventory]);
+      const activeRecipe = useMemo(() => RECIPES.find((r) => r.id === selectedRecipeId) || RECIPES[0], [selectedRecipeId]);
+
+      const surfaceBg = isDark ? 'bg-[#111A15] text-[#F3F0E5]' : 'bg-[#F3F0E5] text-[#252925]';
+      const cardBg = isDark ? 'bg-[#17251E] border-[#283B30] text-[#F3F0E5]' : 'bg-white border-[#E5E0D0] text-[#252925]';
+      const mutedText = isDark ? 'text-[#A7B99A]' : 'text-[#5A635A]';
+      const navBg = isDark ? 'bg-[#17251E]/95 border-[#283B30]' : 'bg-[#F3F0E5]/95 border-[#E2DCC8]';
+
+      const RecipeCard = ({ recipe, showMatch = false }) => {
+        const isFav = favorites.includes(recipe.id);
+        const match = showMatch ? computeRecipeMatch(recipe, inventoryNames) : null;
+        return (
+          <div
+            onClick={() => openRecipe(recipe.id)}
+            className={`group rounded-2xl overflow-hidden border transition-all duration-300 cursor-pointer hover:-translate-y-1 hover:shadow-xl flex flex-col ${cardBg}`}
+          >
+            <div className="relative h-52 w-full overflow-hidden">
+              <img src={recipe.image} alt={recipe.name} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#17251E]/60 via-transparent to-transparent" />
+              <span className="absolute top-3 start-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#17251E]/85 text-[#F3F0E5]">
+                {t.categories[recipe.category] || recipe.category}
+              </span>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  toggleFavorite(recipe.id);
+                }}
+                className={`absolute top-3 end-3 p-2 rounded-full transition-colors ${
+                  isFav ? 'bg-[#C98560] text-white' : 'bg-white/85 text-[#17251E]'
+                }`}
+              >
+                <Icon name="heart" className="w-4 h-4" fill={isFav ? 'currentColor' : 'none'} />
+              </button>
+              {match && (
+                <span className="absolute bottom-3 start-3 px-3 py-1 rounded-full text-xs font-bold bg-[#A7B99A] text-[#17251E]">
+                  {match.tier} • {match.essentialPct}%
+                </span>
+              )}
+            </div>
+            <div className="p-4 sm:p-5 flex-1 flex flex-col">
+              <h3 className="font-bold text-lg leading-snug mb-1.5 group-hover:text-[#C98560] transition-colors">{recipe.name}</h3>
+              <p className={`text-sm line-clamp-2 mb-4 ${mutedText}`}>{recipe.description}</p>
+              <div className={`mt-auto pt-3 border-t flex items-center justify-between text-xs font-medium ${isDark ? 'border-[#283B30] text-[#A7B99A]' : 'border-[#F0ECE0] text-[#5A635A]'}`}>
+                <span className="inline-flex items-center gap-1"><Icon name="clock" className="w-3.5 h-3.5" /> {recipe.prepTime + recipe.cookTime} {t.labels.min}</span>
+                <span className="inline-flex items-center gap-1"><Icon name="chef" className="w-3.5 h-3.5" /> {t.difficulty[recipe.difficulty]}</span>
+                <span className="inline-flex items-center gap-1"><Icon name="flame" className="w-3.5 h-3.5 text-[#C98560]" /> {recipe.nutrition.calories} {t.labels.calories}</span>
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      const HomePage = () => {
+        const featured = RECIPES.filter((r) => r.featured);
+        const beginner = RECIPES.filter((r) => r.beginnerFriendly).slice(0, 3);
+        const popular = RECIPES.filter((r) => r.popular).slice(0, 3);
+
+        const handleSurprise = () => {
+          const pick = RECIPES[Math.floor(Math.random() * RECIPES.length)];
+          openRecipe(pick.id);
+        };
+
+        return (
+          <div className="space-y-16 pb-16">
+            <section className={`rounded-3xl overflow-hidden border grid lg:grid-cols-12 items-center ${cardBg}`}>
+              <div className="lg:col-span-7 p-8 sm:p-12 lg:p-16 space-y-6">
+                <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest bg-[#17251E] text-[#F3F0E5]">
+                  <Icon name="sparkles" className="w-3.5 h-3.5 text-[#C98560]" /> {t.hero.eyebrow}
+                </span>
+                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08]">{t.hero.headline}</h1>
+                <p className={`text-base sm:text-lg max-w-xl leading-relaxed ${mutedText}`}>{t.hero.subtitle}</p>
+                <div className="flex flex-wrap gap-3 pt-2">
+                  <button onClick={() => navigate('ingredients')} className="px-7 py-3.5 rounded-full bg-[#17251E] text-[#F3F0E5] font-bold hover:bg-[#23372d] transition inline-flex items-center gap-2">
+                    <Icon name="basket" className="w-4 h-4" /> {t.hero.primaryCta}
+                  </button>
+                  <button onClick={() => navigate('ai-chef')} className="px-7 py-3.5 rounded-full border border-[#A7B99A] font-bold hover:bg-[#A7B99A]/20 transition inline-flex items-center gap-2">
+                    <Icon name="sparkles" className="w-4 h-4 text-[#C98560]" /> {t.hero.secondaryCta}
+                  </button>
+                </div>
+              </div>
+              <div className="lg:col-span-5 h-72 sm:h-96 lg:h-full">
+                <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1200&q=80" alt="MISEVA Culinary Hero" className="w-full h-full object-cover" />
+              </div>
+            </section>
+
+            <section className="space-y-6">
+              <div className="flex items-center justify-between">
+                <h2 className="text-2xl sm:text-3xl font-bold">{t.sections.featured}</h2>
+                <button onClick={() => navigate('discover')} className="text-sm font-semibold text-[#C98560] hover:underline inline-flex items-center gap-1">
+                  {t.sections.viewAll} <Icon name="arrowRight" className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {featured.map((r) => <RecipeCard key={r.id} recipe={r} showMatch />)}
+              </div>
+            </section>
+
+            <section className="space-y-6">
+              <h2 className="text-2xl sm:text-3xl font-bold">{t.sections.byCategory}</h2>
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                {Object.entries(CATEGORY_META).map(([cat, meta]) => (
+                  <button
+                    key={cat}
+                    onClick={() => {
+                      setSelectedCategory(cat);
+                      navigate('discover');
+                    }}
+                    className="group relative h-36 rounded-2xl overflow-hidden text-start"
+                  >
+                    <img src={meta.image} alt={cat} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#17251E]/90 via-[#17251E]/30 to-transparent" />
+                    <span className="absolute bottom-3 start-3 end-3 text-sm font-bold text-[#F3F0E5]">{t.categories[cat] || cat}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            <section className="space-y-6">
+              <h2 className="text-2xl sm:text-3xl font-bold">{t.sections.beginnerFriendly}</h2>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {beginner.map((r) => <RecipeCard key={r.id} recipe={r} />)}
+              </div>
+            </section>
+
+            <section className="space-y-6">
+              <h2 className="text-2xl sm:text-3xl font-bold">{t.sections.popular}</h2>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {popular.map((r) => <RecipeCard key={r.id} recipe={r} />)}
+              </div>
+            </section>
+
+            <section className={`rounded-3xl border p-8 sm:p-12 text-center space-y-4 ${cardBg}`}>
+              <Icon name="shuffle" className="w-8 h-8 text-[#C98560] mx-auto" />
+              <h2 className="text-2xl sm:text-3xl font-bold">{t.sections.surpriseMe}</h2>
+              <p className={`max-w-lg mx-auto text-sm sm:text-base ${mutedText}`}>{t.slogan}</p>
+              <button onClick={handleSurprise} className="px-8 py-3.5 rounded-full bg-[#17251E] text-[#F3F0E5] font-bold hover:bg-[#23372d] transition inline-flex items-center gap-2">
+                <Icon name="shuffle" className="w-4 h-4" /> {t.sections.surpriseBtn}
+              </button>
+            </section>
+          </div>
+        );
+      };
+
+      const DiscoverPage = () => {
+        const [search, setSearch] = useState('');
+        const [difficulty, setDifficulty] = useState('all');
+
+        const filtered = useMemo(() => {
+          return RECIPES.filter((r) => {
+            const matchCat = selectedCategory === 'all' || r.category === selectedCategory;
+            const matchDiff = difficulty === 'all' || r.difficulty === difficulty;
+            const q = search.toLowerCase().trim();
+            const matchQuery = !q || r.name.toLowerCase().includes(q) || r.ingredients.some((i) => i.name.toLowerCase().includes(q));
+            return matchCat && matchDiff && matchQuery;
+          });
+        }, [search, difficulty]);
+
+        return (
+          <div className="space-y-6 pb-16">
+            <h1 className="text-3xl font-bold">{t.nav.discover}</h1>
+            <div className={`p-4 sm:p-5 rounded-2xl border grid sm:grid-cols-3 gap-3 ${cardBg}`}>
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={t.labels.searchRecipes}
+                className={`px-4 py-2.5 rounded-xl border text-sm outline-none ${isDark ? 'bg-[#111A15] border-[#283B30]' : 'bg-[#F3F0E5]/50 border-[#E5E0D0]'}`}
+              />
+              <select
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                className={`px-3 py-2.5 rounded-xl border text-sm outline-none ${isDark ? 'bg-[#111A15] border-[#283B30]' : 'bg-[#F3F0E5]/50 border-[#E5E0D0]'}`}
+              >
+                <option value="all">{t.categories.all}</option>
+                {Object.keys(CATEGORY_META).map((c) => <option key={c} value={c}>{t.categories[c] || c}</option>)}
+              </select>
+              <select
+                value={difficulty}
+                onChange={(e) => setDifficulty(e.target.value)}
+                className={`px-3 py-2.5 rounded-xl border text-sm outline-none ${isDark ? 'bg-[#111A15] border-[#283B30]' : 'bg-[#F3F0E5]/50 border-[#E5E0D0]'}`}
+              >
+                <option value="all">{t.difficulty.all}</option>
+                <option value="Easy">{t.difficulty.Easy}</option>
+                <option value="Medium">{t.difficulty.Medium}</option>
+              </select>
+            </div>
+
+            {filtered.length === 0 ? (
+              <div className={`p-12 rounded-2xl border text-center space-y-3 ${cardBg}`}>
+                <p className={mutedText}>{t.labels.noResults}</p>
+                <button onClick={() => { setSearch(''); setSelectedCategory('all'); setDifficulty('all'); }} className="px-5 py-2 rounded-full bg-[#17251E] text-[#F3F0E5] text-sm font-semibold">
+                  {t.labels.resetFilters}
+                </button>
+              </div>
+            ) : (
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filtered.map((r) => <RecipeCard key={r.id} recipe={r} showMatch />)}
+              </div>
+            )}
+          </div>
+        );
+      };
+
+      const IngredientsPage = () => {
+        const [activeCat, setActiveCat] = useState('Vegetables');
+        const [customInput, setCustomInput] = useState('');
+
+        const toggleIngredient = (name) => {
+          const exists = inventory.some((i) => i.name.toLowerCase() === name.toLowerCase());
+          if (exists) {
+            setInventory((prev) => prev.filter((i) => i.name.toLowerCase() !== name.toLowerCase()));
+          } else {
+            setInventory((prev) => [...prev, { id: `inv-${Date.now()}-${name}`, name, qty: 1, unit: 'pcs', expires: '' }]);
+          }
+        };
+
+        const addCustom = (e) => {
+          e.preventDefault();
+          const val = customInput.trim();
+          if (!val) return;
+          if (!inventory.some((i) => i.name.toLowerCase() === val.toLowerCase())) {
+            setInventory((prev) => [...prev, { id: `inv-${Date.now()}`, name: val, qty: 1, unit: 'pcs', expires: '' }]);
+          }
+          setCustomInput('');
+        };
+
+        const matched = useMemo(() => {
+          return RECIPES.map((r) => ({ recipe: r, match: computeRecipeMatch(r, inventoryNames) }))
+            .sort((a, b) => b.match.essentialPct - a.match.essentialPct);
+        }, [inventoryNames]);
+
+        return (
+          <div className="space-y-8 pb-16">
+            <h1 className="text-3xl font-bold">{t.nav.ingredients}</h1>
+            <div className={`p-5 rounded-2xl border space-y-3 ${cardBg}`}>
+              <div className="flex flex-wrap gap-2">
+                {inventory.map((item) => (
+                  <span key={item.id} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#17251E] text-[#F3F0E5]">
+                    {item.name}
+                    <button onClick={() => toggleIngredient(item.name)}><Icon name="x" className="w-3 h-3" /></button>
+                  </span>
+                ))}
+              </div>
+              <form onSubmit={addCustom} className="flex gap-2 pt-2">
+                <input
+                  type="text"
+                  value={customInput}
+                  onChange={(e) => setCustomInput(e.target.value)}
+                  placeholder={t.labels.addCustom}
+                  className={`flex-1 px-4 py-2 rounded-xl border text-sm outline-none ${isDark ? 'bg-[#111A15] border-[#283B30]' : 'bg-[#F3F0E5]/50 border-[#E5E0D0]'}`}
+                />
+                <button type="submit" className="px-4 py-2 rounded-xl bg-[#A7B99A] text-[#17251E] text-sm font-bold">
+                  <Icon name="plus" className="w-4 h-4" />
+                </button>
+              </form>
+            </div>
+
+            <div className="flex gap-2 overflow-x-auto pb-2">
+              {INGREDIENT_CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => setActiveCat(cat)}
+                  className={`shrink-0 px-4 py-2 rounded-full text-xs font-bold ${
+                    activeCat === cat ? 'bg-[#17251E] text-[#F3F0E5]' : 'border border-[#A7B99A]/40'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            <div className={`p-5 rounded-2xl border flex flex-wrap gap-2 ${cardBg}`}>
+              {(INGREDIENT_CATALOG[activeCat] || []).map((ing) => {
+                const selected = inventory.some((i) => i.name.toLowerCase() === ing.toLowerCase());
+                return (
+                  <button
+                    key={ing}
+                    onClick={() => toggleIngredient(ing)}
+                    className={`px-3.5 py-2 rounded-full text-xs font-semibold border ${
+                      selected ? 'bg-[#C98560] text-white border-[#C98560]' : 'border-[#A7B99A]/40'
+                    }`}
+                  >
+                    {selected ? '✓ ' : '+ '}
+                    {ing}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {matched.map(({ recipe }) => <RecipeCard key={recipe.id} recipe={recipe} showMatch />)}
+            </div>
+          </div>
+        );
+      };
+
+      const AiChefPage = () => {
+        const [input, setInput] = useState('');
+        const handleSend = (e) => {
+          e.preventDefault();
+          const q = input.trim();
+          if (!q) return;
+          setInput('');
+          const lower = q.toLowerCase();
+          let answer = '';
+          if (lower.includes('butter') || lower.includes('زبدة') || lower.includes('بديل')) {
+            answer = lang === 'ar'
+              ? 'للطهي والصلصات استخدم زيت الزيتون (¾ ملعقة كبيرة لكل ملعقة زبدة)، وللخبز استخدم الزبادي اليوناني أو زيت جوز الهند.'
+              : 'For sautéing and savory sauces, use Olive Oil (¾ tbsp per 1 tbsp butter). For baking, Greek Yogurt or Coconut Oil works well.';
+          } else {
+            const top = RECIPES.map((r) => ({ r, m: computeRecipeMatch(r, inventoryNames) }))
+              .sort((a, b) => b.m.essentialPct - a.m.essentialPct)
+              .slice(0, 2);
+            answer = lang === 'ar'
+              ? `بناءً على مكوناتك الحالية، أنصحك بـ: ${top.map((x) => `${x.r.name} (${x.m.tier})`).join(' أو ')}.`
+              : `Based on your current kitchen items, try: ${top.map((x) => `${x.r.name} (${x.m.tier})`).join(' or ')}.`;
+          }
+          setAiMessages((prev) => [...prev, { role: 'user', text: q }, { role: 'assistant', text: answer }]);
+        };
+
+        return (
+          <div className="max-w-3xl mx-auto space-y-6 pb-16">
+            <h1 className="text-3xl font-bold">{t.nav.aiChef}</h1>
+            <div className={`rounded-3xl border overflow-hidden flex flex-col h-[500px] ${cardBg}`}>
+              <div className="flex-1 overflow-y-auto p-5 space-y-4">
+                {aiMessages.map((m, idx) => (
+                  <div key={idx} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                    <div className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm ${m.role === 'user' ? 'bg-[#17251E] text-[#F3F0E5]' : 'bg-[#A7B99A]/20'}`}>
+                      {m.text}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <form onSubmit={handleSend} className="p-4 border-t border-[#A7B99A]/20 flex gap-2">
+                <input
+                  type="text"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder="Ask AI Chef..."
+                  className={`flex-1 px-4 py-2.5 rounded-xl border text-sm outline-none ${isDark ? 'bg-[#111A15] border-[#283B30]' : 'bg-[#F3F0E5]/60 border-[#E5E0D0]'}`}
+                />
+                <button type="submit" className="px-5 py-2.5 rounded-xl bg-[#17251E] text-[#F3F0E5] font-bold">
+                  <Icon name="send" className="w-4 h-4" />
+                </button>
+              </form>
+            </div>
+          </div>
+        );
+      };
+
+      const RecipeDetailsPage = () => {
+        const [servings, setServings] = useState(activeRecipe.servings);
+        const ratio = servings / activeRecipe.servings;
+        const isFav = favorites.includes(activeRecipe.id);
+        const invSet = new Set(inventoryNames.map((n) => n.toLowerCase()));
+
+        useEffect(() => setServings(activeRecipe.servings), [activeRecipe.id, activeRecipe.servings]);
+
+        return (
+          <div className="space-y-10 pb-16">
+            <button onClick={() => navigate('discover')} className="inline-flex items-center gap-2 text-sm font-semibold text-[#C98560]">
+              <Icon name="arrowLeft" className="w-4 h-4" /> Back
+            </button>
+
+            <div className="grid lg:grid-cols-12 gap-8 items-start">
+              <div className="lg:col-span-6 rounded-3xl overflow-hidden border border-[#A7B99A]/30">
+                <img src={activeRecipe.image} alt={activeRecipe.name} className="w-full h-80 sm:h-[420px] object-cover" />
+              </div>
+
+              <div className="lg:col-span-6 space-y-5">
+                <h1 className="text-3xl sm:text-4xl font-extrabold">{activeRecipe.name}</h1>
+                <p className={`text-base ${mutedText}`}>{activeRecipe.description}</p>
+
+                <div className={`p-4 rounded-2xl border flex items-center justify-between ${cardBg}`}>
+                  <span className="font-bold text-sm">{t.labels.servings}</span>
+                  <div className="flex items-center gap-3">
+                    <button onClick={() => setServings((s) => Math.max(1, s - 1))} className="w-8 h-8 rounded-full border border-[#A7B99A] flex items-center justify-center">
+                      <Icon name="minus" className="w-4 h-4" />
+                    </button>
+                    <span className="font-bold text-lg w-6 text-center">{servings}</span>
+                    <button onClick={() => setServings((s) => s + 1)} className="w-8 h-8 rounded-full border border-[#A7B99A] flex items-center justify-center">
+                      <Icon name="plus" className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-3">
+                  <button onClick={() => navigate('cooking-mode')} className="flex-1 px-6 py-3.5 rounded-full bg-[#17251E] text-[#F3F0E5] font-bold inline-flex items-center justify-center gap-2">
+                    <Icon name="play" className="w-4 h-4" /> {t.labels.startCooking}
+                  </button>
+                  <button onClick={() => toggleFavorite(activeRecipe.id)} className={`px-5 py-3.5 rounded-full border font-bold inline-flex items-center gap-2 ${isFav ? 'bg-[#C98560] text-white border-[#C98560]' : 'border-[#A7B99A]'}`}>
+                    <Icon name="heart" className="w-4 h-4" fill={isFav ? 'currentColor' : 'none'} /> {isFav ? t.labels.saved : t.labels.addToFav}
+                  </button>
+                  <button onClick={() => setBeginnerMode((b) => !b)} className={`px-5 py-3.5 rounded-full border text-sm font-bold ${beginnerMode ? 'bg-[#A7B99A] text-[#17251E]' : 'border-[#A7B99A]/50'}`}>
+                    {t.labels.beginnerMode}: {beginnerMode ? 'ON' : 'OFF'}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid lg:grid-cols-12 gap-8">
+              <div className={`lg:col-span-5 p-6 rounded-2xl border space-y-3 ${cardBg}`}>
+                <h2 className="text-xl font-bold">{t.labels.ingredients}</h2>
+                <ul className="space-y-3">
+                  {activeRecipe.ingredients.map((ing) => {
+                    const have = invSet.has(ing.name.toLowerCase());
+                    const sub = SUBSTITUTIONS[ing.name]?.[0];
+                    return (
+                      <li key={ing.name} className="pb-2.5 border-b border-[#A7B99A]/20 last:border-0">
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="font-semibold">{formatAmount(ing.amount * ratio)} {ing.unit} {ing.name}</span>
+                          <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${have ? 'bg-[#A7B99A]/30' : 'bg-[#C98560]/15 text-[#C98560]'}`}>
+                            {have ? t.labels.haveIt : t.labels.missing}
+                          </span>
+                        </div>
+                        {!have && sub && <p className={`text-xs mt-1 ${mutedText}`}>Swap: {sub.alt} ({sub.ratio})</p>}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+
+              <div className={`lg:col-span-7 p-6 rounded-2xl border space-y-4 ${cardBg}`}>
+                <h2 className="text-xl font-bold">{t.labels.instructions}</h2>
+                <ol className="space-y-4">
+                  {activeRecipe.steps.map((step, idx) => (
+                    <li key={idx} className="flex gap-4">
+                      <span className="w-8 h-8 rounded-full bg-[#17251E] text-[#F3F0E5] font-bold text-sm flex items-center justify-center shrink-0">{idx + 1}</span>
+                      <div className="space-y-2 flex-1">
+                        <p className="text-sm leading-relaxed">{step.text}</p>
+                        {beginnerMode && step.beginnerTip && (
+                          <div className="p-3 rounded-xl bg-[#A7B99A]/15 text-xs"><strong>Beginner Tip:</strong> {step.beginnerTip}</div>
+                        )}
+                        {step.timerSec > 0 && (
+                          <button onClick={() => addTimer(`${activeRecipe.name} #${idx + 1}`, step.timerSec)} className="inline-flex items-center gap-1.5 text-xs font-bold text-[#C98560] hover:underline">
+                            <Icon name="timer" className="w-3.5 h-3.5" /> Start {formatTimer(step.timerSec)} Timer
+                          </button>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      const CookingModePage = () => {
+        const [stepIdx, setStepIdx] = useState(0);
+        const total = activeRecipe.steps.length;
+        const step = activeRecipe.steps[stepIdx] || activeRecipe.steps[0];
+
+        return (
+          <div className="max-w-3xl mx-auto py-8 space-y-8 pb-24">
+            <div className="flex items-center justify-between">
+              <button onClick={() => navigate('recipe-details')} className="inline-flex items-center gap-2 text-sm font-semibold text-[#C98560]">
+                <Icon name="arrowLeft" className="w-4 h-4" /> Exit
+              </button>
+              <span className="text-xs font-bold uppercase tracking-widest text-[#A7B99A]">
+                {t.labels.step} {stepIdx + 1} {t.labels.of} {total}
+              </span>
+            </div>
+
+            <div className={`p-8 sm:p-12 rounded-3xl border space-y-6 ${cardBg}`}>
+              <h2 className="text-xl font-bold text-[#A7B99A]">{activeRecipe.name}</h2>
+              <p className="text-2xl sm:text-3xl font-bold leading-snug">{step.text}</p>
+              {step.beginnerTip && <div className="p-4 rounded-2xl bg-[#A7B99A]/15 text-sm"><strong>Tip:</strong> {step.beginnerTip}</div>}
+              {step.timerSec > 0 && (
+                <button onClick={() => addTimer(`Step ${stepIdx + 1}`, step.timerSec)} className="px-6 py-3 rounded-full bg-[#C98560] text-white font-bold inline-flex items-center gap-2">
+                  <Icon name="timer" className="w-4 h-4" /> Start Timer ({formatTimer(step.timerSec)})
+                </button>
+              )}
+            </div>
+
+            <div className="flex items-center justify-between gap-4">
+              <button disabled={stepIdx === 0} onClick={() => setStepIdx((i) => Math.max(0, i - 1))} className="px-6 py-3.5 rounded-full border border-[#A7B99A] font-bold disabled:opacity-40 inline-flex items-center gap-2">
+                <Icon name="arrowLeft" className="w-4 h-4" /> {t.labels.prevStep}
+              </button>
+              {stepIdx < total - 1 ? (
+                <button onClick={() => setStepIdx((i) => Math.min(total - 1, i + 1))} className="px-8 py-3.5 rounded-full bg-[#17251E] text-[#F3F0E5] font-bold inline-flex items-center gap-2">
+                  {t.labels.nextStep} <Icon name="arrowRight" className="w-4 h-4" />
+                </button>
+              ) : (
+                <button onClick={() => { showToast('Meal complete!'); navigate('recipe-details'); }} className="px-8 py-3.5 rounded-full bg-[#A7B99A] text-[#17251E] font-bold inline-flex items-center gap-2">
+                  <Icon name="checkCircle" className="w-4 h-4" /> {t.labels.finishCooking}
+                </button>
+              )}
+            </div>
+          </div>
+        );
+      };
+
+      const FavoritesPage = () => {
+        const favs = RECIPES.filter((r) => favorites.includes(r.id));
+        return (
+          <div className="space-y-8 pb-16">
+            <h1 className="text-3xl font-bold">{t.nav.favorites} ({favs.length})</h1>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {favs.map((r) => <RecipeCard key={r.id} recipe={r} />)}
+            </div>
+          </div>
+        );
+      };
+
+      const AboutPage = () => {
+        const ab = t.about;
+        return (
+          <div className="space-y-0 pb-16">
+            <section className={`rounded-t-3xl border border-b-0 p-8 sm:p-12 lg:p-16 space-y-6 ${cardBg}`}>
+              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold tracking-[0.2em] uppercase bg-[#17251E] text-[#F3F0E5]">
+                <Icon name="sparkles" className="w-3.5 h-3.5 text-[#C98560]" /> {ab.badge}
+              </span>
+              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.1] max-w-4xl">{ab.mainHeading}</h1>
+              <p className={`text-base sm:text-lg leading-relaxed max-w-3xl ${mutedText}`}>{ab.intro}</p>
+            </section>
+
+            <div className="h-12 bg-gradient-to-b from-[#17251E] via-[#0B1218] to-[#070A0F]" />
+
+            <section className="rounded-b-3xl bg-[#070A0F] text-[#C4CCD8] border border-[#132136] overflow-hidden relative">
+              <div className="p-8 sm:p-12 lg:p-16 space-y-14">
+                <div className="grid lg:grid-cols-12 gap-10 items-center">
+                  <div className="lg:col-span-7 space-y-4">
+                    <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-[#C4CCD8]/70">
+                      <Icon name="building" className="w-4 h-4" /> {t.parent}
+                    </span>
+                    <h2 className="text-2xl sm:text-4xl font-bold text-white">{ab.companyHeading}</h2>
+                    <p className="text-[#C4CCD8]/85 text-base leading-relaxed">{ab.companyText}</p>
+                  </div>
+                  <div className="lg:col-span-5">
+                    <div className="p-6 sm:p-8 rounded-2xl bg-[#11151D] border border-[#132136] space-y-4">
+                      <NightwingLogoPlaceholder />
+                      <p className="text-xs text-[#C4CCD8]/60 leading-relaxed border-t border-[#132136] pt-3">{ab.placeholderNotice}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-6">
+                  <div className="p-7 rounded-2xl bg-[#11151D] border border-[#132136] space-y-3">
+                    <div className="w-10 h-10 rounded-xl bg-[#132136] flex items-center justify-center text-[#C4CCD8]"><Icon name="eye" className="w-5 h-5" /></div>
+                    <h3 className="text-xl font-bold text-white">{ab.visionHeading}</h3>
+                    <p className="text-sm text-[#C4CCD8]/80 leading-relaxed">{ab.visionText}</p>
+                  </div>
+                  <div className="p-7 rounded-2xl bg-[#11151D] border border-[#132136] space-y-3">
+                    <div className="w-10 h-10 rounded-xl bg-[#132136] flex items-center justify-center text-[#C4CCD8]"><Icon name="target" className="w-5 h-5" /></div>
+                    <h3 className="text-xl font-bold text-white">{ab.missionHeading}</h3>
+                    <p className="text-sm text-[#C4CCD8]/80 leading-relaxed">{ab.missionText}</p>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <h2 className="text-xl sm:text-2xl font-bold text-white tracking-[0.12em] uppercase">{ab.productsHeading}</h2>
+                  <div className="rounded-3xl bg-[#17251E] border border-[#A7B99A]/30 p-6 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+                    <div className="space-y-2 max-w-xl">
+                      <MisevaLogo variant="horizontal" theme="dark" />
+                      <p className="text-sm font-semibold text-[#A7B99A]">{t.tagline}</p>
+                      <p className="text-sm text-[#F3F0E5]/85 leading-relaxed">{ab.productDesc}</p>
+                    </div>
+                    <button onClick={() => navigate('home')} className="shrink-0 px-7 py-3.5 rounded-full bg-[#C98560] text-white font-bold hover:bg-[#b57452] transition inline-flex items-center gap-2">
+                      {ab.exploreBtn} <Icon name="arrowRight" className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <h2 className="text-xl sm:text-2xl font-bold text-white tracking-[0.12em] uppercase">{ab.founderHeading}</h2>
+                  <div className="p-6 sm:p-8 rounded-2xl bg-[#11151D] border border-[#132136] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+                    <div className="flex items-center gap-4">
+                      <div className="w-14 h-14 rounded-2xl bg-[#132136] border border-[#C4CCD8]/25 flex items-center justify-center text-[#C4CCD8]">
+                        <Icon name="user" className="w-6 h-6" />
+                      </div>
+                      <div>
+                        <span className="text-xs font-bold uppercase tracking-widest text-[#C4CCD8]/70">{ab.founderRole}</span>
+                        <p className="text-lg font-bold text-white">{ab.founderPlaceholderName}</p>
+                        <p className="text-xs text-[#C4CCD8]/65 max-w-md">{ab.founderPlaceholderBio}</p>
+                      </div>
+                    </div>
+                    <a
+                      href={NIGHTWING_LINKS.founderInstagram}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="shrink-0 px-6 py-3 rounded-full bg-[#132136] border border-[#C4CCD8]/30 text-white text-sm font-semibold hover:bg-[#1c2f4d] transition inline-flex items-center gap-2"
+                    >
+                      <Icon name="instagram" className="w-4 h-4" /> {ab.followFounder} <Icon name="external" className="w-3.5 h-3.5 opacity-70" />
+                    </a>
+                  </div>
+                </div>
+
+                <div className="space-y-4 pt-4 border-t border-[#132136]">
+                  <h2 className="text-xl sm:text-2xl font-bold text-white tracking-[0.12em] uppercase">{ab.connectHeading}</h2>
+                  <div className="grid sm:grid-cols-3 gap-4">
+                    <a href={NIGHTWING_LINKS.companyInstagram} target="_blank" rel="noopener noreferrer" className="p-5 rounded-2xl bg-[#11151D] border border-[#132136] hover:border-[#C4CCD8]/40 transition flex items-center justify-between">
+                      <span className="inline-flex items-center gap-3 text-sm font-semibold text-white">
+                        <Icon name="instagram" className="w-5 h-5 text-[#C4CCD8]" /> {ab.officialIg}
+                      </span>
+                      <Icon name="external" className="w-4 h-4 text-[#C4CCD8]/60" />
+                    </a>
+                    <a href={NIGHTWING_LINKS.whatsappChannel} target="_blank" rel="noopener noreferrer" className="p-5 rounded-2xl bg-[#11151D] border border-[#132136] hover:border-[#C4CCD8]/40 transition flex items-center justify-between">
+                      <span className="inline-flex items-center gap-3 text-sm font-semibold text-white">
+                        <Icon name="message" className="w-5 h-5 text-[#C4CCD8]" /> {ab.officialWa}
+                      </span>
+                      <Icon name="external" className="w-4 h-4 text-[#C4CCD8]/60" />
+                    </a>
+                    <a href={NIGHTWING_LINKS.founderInstagram} target="_blank" rel="noopener noreferrer" className="p-5 rounded-2xl bg-[#11151D] border border-[#132136] hover:border-[#C4CCD8]/40 transition flex items-center justify-between">
+                      <span className="inline-flex items-center gap-3 text-sm font-semibold text-white">
+                        <Icon name="instagram" className="w-5 h-5 text-[#C4CCD8]" /> {ab.founderIg}
+                      </span>
+                      <Icon name="external" className="w-4 h-4 text-[#C4CCD8]/60" />
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        );
+      };
+
+      const renderPage = () => {
+        switch (page) {
+          case 'home': return <HomePage />;
+          case 'discover': return <DiscoverPage />;
+          case 'ingredients': return <IngredientsPage />;
+          case 'ai-chef': return <AiChefPage />;
+          case 'recipe-details': return <RecipeDetailsPage />;
+          case 'cooking-mode': return <CookingModePage />;
+          case 'favorites': return <FavoritesPage />;
+          case 'about': return <AboutPage />;
+          default: return <HomePage />;
+        }
+      };
+
+      return (
+        <div
+          dir={isRTL ? 'rtl' : 'ltr'}
+          style={{ fontFamily: isRTL ? "'IBM Plex Sans Arabic', sans-serif" : "'DM Sans', 'Manrope', sans-serif" }}
+          className={`min-h-screen flex flex-col transition-colors duration-300 ${surfaceBg}`}
+        >
+          <header className={`sticky top-0 z-40 backdrop-blur-md border-b ${navBg}`}>
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+              <button onClick={() => navigate('home')} className="shrink-0">
+                <MisevaLogo variant="horizontal" theme={theme} />
+              </button>
+
+              <nav className="hidden md:flex items-center gap-1 text-sm font-semibold">
+                {[
+                  { id: 'home', label: t.nav.home },
+                  { id: 'discover', label: t.nav.discover },
+                  { id: 'ingredients', label: t.nav.ingredients },
+                  { id: 'ai-chef', label: t.nav.aiChef },
+                  { id: 'favorites', label: t.nav.favorites },
+                  { id: 'about', label: t.nav.about },
+                ].map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => navigate(item.id)}
+                    className={`px-3 py-2 rounded-full transition-colors ${
+                      page === item.id ? 'bg-[#17251E] text-[#F3F0E5]' : 'hover:bg-[#A7B99A]/20'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </nav>
+
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setTimerDrawerOpen((o) => !o)}
+                  className="relative p-2 rounded-full border border-[#A7B99A]/50 hover:bg-[#A7B99A]/20"
+                  aria-label="Timers"
+                >
+                  <Icon name="timer" className="w-4 h-4" />
+                  {timers.length > 0 && (
+                    <span className="absolute -top-1 -end-1 w-4 h-4 rounded-full bg-[#C98560] text-white text-[10px] font-bold flex items-center justify-center">
+                      {timers.length}
+                    </span>
+                  )}
+                </button>
+                <button onClick={() => setLang(lang === 'en' ? 'ar' : 'en')} className="px-2.5 py-1.5 rounded-full border border-[#A7B99A]/50 text-xs font-bold">
+                  {lang === 'en' ? 'عربي' : 'EN'}
+                </button>
+                <button onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} className="p-2 rounded-full border border-[#A7B99A]/50" aria-label="Theme">
+                  <Icon name={isDark ? 'sun' : 'moon'} className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </header>
+
+          <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
+            {renderPage()}
+          </main>
+
+          {page !== 'cooking-mode' && (
+            <footer className="bg-[#17251E] text-[#F3F0E5] mt-auto pb-20 md:pb-8 pt-12 border-t border-[#283B30]">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-10">
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
+                  <div className="md:col-span-5 flex flex-col items-start gap-2.5">
+                    <MisevaLogo variant="horizontal" theme="dark" />
+                    <p className="text-sm text-[#A7B99A]">{t.tagline}</p>
+                    <p className="text-[11px] tracking-[0.22em] text-[#F3F0E5]/60 uppercase">{t.parent}</p>
+                  </div>
+
+                  <div className="md:col-span-3 space-y-3">
+                    <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-[#A7B99A]">{t.about.footerNav}</h4>
+                    <ul className="space-y-2 text-sm text-[#F3F0E5]/80">
+                      <li><button onClick={() => navigate('home')} className="hover:text-[#C98560]">{t.nav.home}</button></li>
+                      <li><button onClick={() => navigate('discover')} className="hover:text-[#C98560]">{t.about.discoverRecipes}</button></li>
+                      <li><button onClick={() => navigate('ai-chef')} className="hover:text-[#C98560]">{t.nav.aiChef}</button></li>
+                      <li><button onClick={() => navigate('favorites')} className="hover:text-[#C98560]">{t.nav.favorites}</button></li>
+                      <li><button onClick={() => navigate('about')} className="hover:text-[#C98560]">{t.nav.about}</button></li>
+                    </ul>
+                  </div>
+
+                  <div className="md:col-span-4 space-y-3">
+                    <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-[#C4CCD8]">{t.about.footerCompany}</h4>
+                    <ul className="space-y-2 text-sm text-[#F3F0E5]/80">
+                      <li><button onClick={() => navigate('about')} className="hover:text-[#C4CCD8]">{t.about.nightwingLink}</button></li>
+                      <li><a href={NIGHTWING_LINKS.founderInstagram} target="_blank" rel="noopener noreferrer" className="hover:text-[#C4CCD8] inline-flex items-center gap-1">{t.about.founderLink} <Icon name="external" className="w-3 h-3" /></a></li>
+                      <li><a href={NIGHTWING_LINKS.companyInstagram} target="_blank" rel="noopener noreferrer" className="hover:text-[#C4CCD8] inline-flex items-center gap-1">{t.about.officialIg} <Icon name="external" className="w-3 h-3" /></a></li>
+                      <li><a href={NIGHTWING_LINKS.whatsappChannel} target="_blank" rel="noopener noreferrer" className="hover:text-[#C4CCD8] inline-flex items-center gap-1">{t.about.whatsappLink} <Icon name="external" className="w-3 h-3" /></a></li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="pt-6 border-t border-[#283B30] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#F3F0E5]/55">
+                  <p>{t.about.copyright}</p>
+                  <p className="tracking-[0.18em] uppercase">{t.parent}</p>
+                </div>
+              </div>
+            </footer>
+          )}
+
+          {/* Mobile Bottom Navigation */}
+          <nav className={`md:hidden fixed bottom-0 start-0 end-0 z-40 border-t backdrop-blur-md ${navBg}`}>
+            <div className="grid grid-cols-6 h-16">
+              {[
+                { id: 'home', icon: 'home', label: t.nav.home },
+                { id: 'discover', icon: 'compass', label: t.nav.discover },
+                { id: 'ingredients', icon: 'basket', label: 'Items' },
+                { id: 'ai-chef', icon: 'sparkles', label: 'AI Chef' },
+                { id: 'favorites', icon: 'heart', label: t.nav.favorites },
+                { id: 'about', icon: 'info', label: t.nav.about },
+              ].map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => navigate(item.id)}
+                  className={`flex flex-col items-center justify-center gap-1 text-[10px] font-semibold ${page === item.id ? 'text-[#C98560]' : mutedText}`}
+                >
+                  <Icon name={item.icon} className="w-4 h-4" />
+                  <span className="truncate max-w-full px-0.5">{item.label}</span>
+                </button>
+              ))}
+            </div>
+          </nav>
+
+          {/* Timer Drawer */}
+          {timerDrawerOpen && (
+            <div className={`fixed bottom-20 md:bottom-6 end-4 z-50 w-80 rounded-2xl border shadow-2xl p-4 space-y-3 ${cardBg}`}>
+              <div className="flex items-center justify-between">
+                <h3 className="font-bold text-sm">{t.labels.timers}</h3>
+                <button onClick={() => setTimerDrawerOpen(false)}><Icon name="x" className="w-4 h-4" /></button>
+              </div>
+              {timers.length === 0 ? (
+                <p className={`text-xs ${mutedText}`}>No active timers.</p>
+              ) : (
+                <div className="space-y-2 max-h-56 overflow-y-auto">
+                  {timers.map((tm) => (
+                    <div key={tm.id} className={`p-3 rounded-xl flex items-center justify-between ${isDark ? 'bg-[#111A15]' : 'bg-[#F3F0E5]'}`}>
+                      <div>
+                        <p className="text-xs font-semibold truncate max-w-[140px]">{tm.label}</p>
+                        <p className="font-mono font-bold text-lg">{formatTimer(tm.remaining)}</p>
+                      </div>
+                      <button onClick={() => setTimers((prev) => prev.filter((x) => x.id !== tm.id))} className="p-1.5 text-[#C98560]">
+                        <Icon name="trash" className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div className="flex gap-2">
+                {[1, 5, 10].map((m) => (
+                  <button key={m} onClick={() => addTimer(`${m}m Timer`, m * 60)} className="flex-1 py-1.5 rounded-lg bg-[#A7B99A]/25 text-xs font-bold">
+                    +{m}m
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {toast && (
+            <div className="fixed top-20 start-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-[#17251E] text-[#F3F0E5] text-sm font-semibold shadow-xl border border-[#A7B99A]/30">
+              {toast}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
